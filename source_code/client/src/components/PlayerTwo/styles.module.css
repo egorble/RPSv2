@@ -1,0 +1,185 @@
+.container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+  position: relative;
+}
+
+.rock_right_hand_img {
+  width: 350px;
+  margin-right: -15px;
+  transition: 0.2s all ease-in;
+}
+
+.scissors_right_hand_img {
+  width: 400px;
+  margin-top: 25px;
+  margin-right: -15px;
+  transition: 0.2s all ease-in;
+}
+
+.paper_right_hand_img {
+  width: 430px;
+  margin-right: -40px;
+  transition: 0.2s all ease-in;
+}
+
+.player_info {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  top: 20px;
+  right: 20px;
+}
+
+.player_name {
+  max-width: 180px;
+  margin-left: 12px;
+  color: white;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.person {
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  border: 4px solid white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--red);
+}
+
+.person > svg {
+  width: 50px;
+  height: 50px;
+  color: white;
+}
+
+.star_container {
+  margin-right: 20px;
+}
+
+.star {
+  color: white;
+  width: 50px !important;
+  height: 50px !important;
+  margin: 0 4px;
+}
+
+.active_star {
+  color: var(--yellow) !important;
+}
+
+.opponent_container {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.opponent_card {
+  width: 120px;
+  height: 120px;
+  border-radius: 12px;
+  border: 4px solid white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--red);
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  100% {
+    transform: rotatey(360deg);
+  }
+}
+
+.opponent_card > svg {
+  width: 110px;
+  height: 110px;
+  color: white;
+}
+
+.opponent_text {
+  font-size: 18px;
+  color: white;
+  margin: 8px 0;
+}
+
+.room_id {
+  margin-top: 10px;
+  margin-bottom: 64px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.35);
+  color: white;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+}
+
+.room_id_header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.room_id_label {
+  font-weight: 800;
+}
+
+.copy_button {
+  appearance: none;
+  border: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: 0.15s all ease-in;
+}
+
+.copy_button:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.copy_button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.copied {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.copy_button > svg {
+  width: 16px;
+  height: 16px;
+}
+
+.room_id_value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
+    monospace;
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  letter-spacing: 0;
+  opacity: 0.95;
+  color: white;
+  word-break: break-all;
+}

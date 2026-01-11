@@ -1,0 +1,158 @@
+.left {
+  width: 500px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.right {
+  flex-grow: 1;
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  flex-direction: column;
+}
+
+.logo {
+  width: 500px;
+}
+
+.paper_hand {
+  width: 500px;
+  rotate: 20deg;
+  position: absolute;
+  top: 0;
+  right: -50px;
+  z-index: -1;
+}
+
+.rock_hand {
+  position: absolute;
+  bottom: -60px;
+  left: -175px;
+  width: 400px;
+  rotate: -50deg;
+  z-index: -1;
+}
+
+.btn_container {
+  display: flex;
+  flex-direction: column;
+  margin: 30px 40px;
+  align-items: center;
+}
+
+.name_block {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 24px;
+  align-items: center;
+}
+
+.modal_backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.modal {
+  width: 520px;
+  background: rgba(46, 31, 134, 0.8);
+  border-radius: 24px;
+  box-shadow: var(--box-shadow);
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  padding: 18px 18px 22px;
+  color: white;
+}
+
+.modal_header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.modal_title {
+  font-size: 28px;
+  letter-spacing: 1px;
+}
+
+.modal_close {
+  border: 0;
+  background: transparent;
+  color: white;
+  font-size: 22px;
+  cursor: pointer;
+  padding: 6px 10px;
+}
+
+.modal_hint {
+  font-size: 16px;
+  opacity: 0.9;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.section_title {
+  font-size: 18px;
+  letter-spacing: 1px;
+  opacity: 0.95;
+}
+
+.section_hint {
+  font-size: 14px;
+  opacity: 0.85;
+  margin-top: -6px;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
+    monospace;
+  font-size: 13px;
+}
+
+.divider {
+  width: 100%;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.18);
+  margin: 14px 0;
+}
+
+.input {
+  width: 210px;
+  height: 64px;
+  border-radius: 32px;
+  border: 3px solid rgba(255, 255, 255, 0.4);
+  background: rgba(0, 0, 0, 0.6);
+  color: white;
+  padding: 0 24px;
+  font-size: 24px;
+  outline: none;
+  box-sizing: border-box;
+  text-align: center;
+  font-weight: bold;
+  letter-spacing: 1px;
+  transition: all 0.2s ease;
+}
+
+.input:focus {
+  border-color: rgba(255, 255, 255, 0.9);
+  background: rgba(0, 0, 0, 0.7);
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+}
+
+.input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+  font-weight: normal;
+  font-size: 20px;
+}
