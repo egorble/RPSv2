@@ -3,8 +3,10 @@
 mod state;
 
 use rps_game::{
-    round_outcome, Choice, CrossChainMessage, Game, MatchStatus, Operation, PlayerInfo, RoundRecord, RpsAbi,
+    round_outcome, Choice, CrossChainMessage, Game, MatchStatus, Operation, PlayerInfo, RoundRecord, RpsAbi, InstantiationArgument
 };
+use std::collections::hash_map::DefaultHasher;
+use std::hash::{Hash, Hasher};
 
 use linera_sdk::{
     linera_base_types::{ChainId, WithContractAbi},
@@ -65,7 +67,7 @@ impl RpsContract {
 
 impl Contract for RpsContract {
     type Message = CrossChainMessage;
-    type InstantiationArgument = ();
+    type InstantiationArgument = InstantiationArgument;
     type Parameters = ();
     type EventValue = ();
 
@@ -76,11 +78,12 @@ impl Contract for RpsContract {
         RpsContract { state, runtime }
     }
 
-    async fn instantiate(&mut self, _argument: ()) {
+    async fn instantiate(&mut self, argument: InstantiationArgument) {
         self.state.game.set(None);
         self.reset_round_local_state();
         self.state.last_notification.set(None);
         self.state.matchmaking_queue.set(Vec::new());
+        self.state.leaderboard_app_id.set(argument.leaderboard_app_id);
     }
 
     async fn execute_operation(&mut self, operation: Operation) -> () {
@@ -105,6 +108,10 @@ impl Contract for RpsContract {
                     last_outcome: None,
                     history: Vec::new(),
                     winner_chain_id: None,
+
+                    host_frog_used: false,
+                    guest_frog_used: false,
+                    leaderboard_chain_id: None,
                 };
                 self.state.game.set(Some(game));
                 self.reset_round_local_state();
@@ -129,6 +136,7 @@ impl Contract for RpsContract {
             Operation::SearchPlayer {
                 orchestrator_chain_id,
                 player_name,
+                leaderboard_chain_id,
             } => {
                 let orchestrator: ChainId =
                     orchestrator_chain_id.parse().expect("Invalid orchestrator chain ID");
@@ -141,6 +149,7 @@ impl Contract for RpsContract {
                     CrossChainMessage::MatchmakingEnqueue {
                         player_chain_id,
                         player_name,
+                        leaderboard_chain_id,
                     },
                 );
             }
@@ -155,6 +164,18 @@ impl Contract for RpsContract {
                 }
                 if self.state.my_choice.get().is_some() {
                     panic!("Choice already set");
+                }
+
+                if choice == Choice::Frog {
+                    if self.is_host(&game) {
+                        if game.host_frog_used {
+                            panic!("Frog already used");
+                        }
+                    } else {
+                        if game.guest_frog_used {
+                            panic!("Frog already used");
+                        }
+                    }
                 }
 
                 self.state.my_choice.set(Some(choice));
@@ -303,7 +324,49 @@ impl Contract for RpsContract {
 
                 let (host_choice, guest_choice) =
                     self.host_and_guest_choices(&game, my_choice, opponent_choice);
-                let outcome = round_outcome(host_choice, guest_choice);
+
+                // Frog Logic Resolution
+                let mut effective_host = host_choice;
+                let mut effective_guest = guest_choice;
+
+                if host_choice == Choice::Frog {
+                    game.host_frog_used = true;
+                    if guest_choice == Choice::Frog {
+                        // Both frog = draw (Scissors vs Scissors) -> Boom
+                        effective_host = Choice::Scissors;
+                        effective_guest = Choice::Scissors;
+                    } else {
+                        effective_host = guest_choice;
+                    }
+                }
+
+                if guest_choice == Choice::Frog {
+                    game.guest_frog_used = true;
+                    if host_choice == Choice::Frog {
+                         // Already handled above
+                    } else {
+                        effective_guest = host_choice;
+                    }
+                }
+                
+                // Slippery Round Calculation (30% chance)
+                let mut hasher = DefaultHasher::new();
+                game.match_id.hash(&mut hasher);
+                game.round.hash(&mut hasher);
+                host_choice.hash(&mut hasher); // Hash original choices
+                guest_choice.hash(&mut hasher);
+                let hash = hasher.finish();
+                let is_slippery = (hash % 100) < 30;
+
+                let mut outcome = round_outcome(effective_host, effective_guest);
+                
+                if is_slippery {
+                     outcome = match outcome {
+                        rps_game::RoundOutcome::HostWins => rps_game::RoundOutcome::GuestWins,
+                        rps_game::RoundOutcome::GuestWins => rps_game::RoundOutcome::HostWins,
+                        rps_game::RoundOutcome::Draw => rps_game::RoundOutcome::Draw,
+                     };
+                }
 
                 game.last_round = Some(game.round);
                 game.last_host_choice = Some(host_choice);
@@ -321,6 +384,7 @@ impl Contract for RpsContract {
                     host_choice,
                     guest_choice,
                     outcome,
+                    is_slippery,
                     host_score: game.host_score,
                     guest_score: game.guest_score,
                     timestamp: self.runtime.system_time().micros().to_string(),
@@ -341,7 +405,23 @@ impl Contract for RpsContract {
                             .map(|p| p.chain_id.clone())
                             .unwrap_or_default()
                     };
-                    game.winner_chain_id = Some(winner_chain_id);
+                    game.winner_chain_id = Some(winner_chain_id.clone());
+
+                    if let Some(lb_chain_id_str) = game.leaderboard_chain_id.clone() {
+                         if let Ok(lb_chain_id) = lb_chain_id_str.parse::<ChainId>() {
+                            let winner = game.players.iter().find(|p| p.chain_id == winner_chain_id);
+                            let loser = game.players.iter().find(|p| p.chain_id != winner_chain_id);
+                            
+                            let result = leaderboard::GameResult {
+                                winner_chain_id: Some(winner_chain_id),
+                                winner_name: winner.map(|p| p.name.clone()),
+                                loser_chain_id: loser.map(|p| p.chain_id.clone()),
+                                loser_name: loser.map(|p| p.name.clone()),
+                                is_draw: false,
+                            };
+                            self.runtime.send_message(lb_chain_id, CrossChainMessage::ReportResult { result });
+                         }
+                    }
                 } else {
                     game.round = game.round.saturating_add(1);
                 }
@@ -363,6 +443,7 @@ impl Contract for RpsContract {
             CrossChainMessage::MatchmakingEnqueue {
                 player_chain_id,
                 player_name,
+                leaderboard_chain_id,
             } => {
                 let mut queue = self.state.matchmaking_queue.get().clone();
                 let now_micros: u64 = self.runtime.system_time().micros();
@@ -373,10 +454,12 @@ impl Contract for RpsContract {
                 if let Some(existing) = queue.iter_mut().find(|p| p.chain_id == player_chain_str) {
                     existing.player_name = player_name.clone();
                     existing.enqueued_at_micros = now_micros;
+                    existing.leaderboard_chain_id = leaderboard_chain_id.clone();
                 } else {
                     queue.push(rps_game::MatchmakingPlayer {
                         chain_id: player_chain_str,
                         player_name: player_name.clone(),
+                        leaderboard_chain_id: leaderboard_chain_id.clone(),
                         enqueued_at_micros: now_micros,
                     });
                 }
@@ -407,6 +490,7 @@ impl Contract for RpsContract {
                         host_name: host.player_name,
                         guest_chain_id,
                         guest_name: guest.player_name,
+                        leaderboard_chain_id: host.leaderboard_chain_id,
                     },
                 );
                 self.runtime.send_message(
@@ -428,6 +512,7 @@ impl Contract for RpsContract {
                 host_name,
                 guest_chain_id,
                 guest_name,
+                leaderboard_chain_id,
             } => {
                 if let Some(game) = self.state.game.get().clone() {
                     if game.status == MatchStatus::Active {
@@ -460,6 +545,9 @@ impl Contract for RpsContract {
                     last_outcome: None,
                     history: Vec::new(),
                     winner_chain_id: None,
+                    host_frog_used: false,
+                    guest_frog_used: false,
+                    leaderboard_chain_id: Some(leaderboard_chain_id),
                 };
 
                 self.state.game.set(Some(game.clone()));
@@ -476,6 +564,13 @@ impl Contract for RpsContract {
                     "Match found. Host: {}",
                     host_chain_id
                 )));
+            }
+
+            CrossChainMessage::ReportResult { result } => {
+                 if let Some(app_id) = self.state.leaderboard_app_id.get().clone() {
+                     let call = leaderboard::Operation::SubmitResult { result };
+                     self.runtime.call_application(true, app_id, &call);
+                 }
             }
         }
     }

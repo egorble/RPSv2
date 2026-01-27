@@ -24,6 +24,7 @@ const Room = () => {
     reset: false,
   });
   const [resultText, setResultText] = useState("");
+  const [isSlippery, setIsSlippery] = useState(false);
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -141,6 +142,7 @@ const Room = () => {
       } else if (i === 8) {
         setResult({ rotate: 0, show: false, reset: true });
         setResultText("");
+        setIsSlippery(false);
       } else {
         setResult({ rotate: -10, show: false, reset: false });
         await timer(200);
@@ -165,9 +167,18 @@ const Room = () => {
     } else if (outcome === "guestwins") {
       text = isHost ? "lose" : "win";
     }
+
     const isTerminalByScore = Number(myScore) >= 3 || Number(opponentScore) >= 3;
 
     (async () => {
+      if (lastRoundRecord.isSlippery) {
+        setIsSlippery(true);
+        await new Promise((r) => setTimeout(r, 3000));
+        setIsSlippery(false);
+      } else {
+        setIsSlippery(false);
+      }
+
       await performAnimation(text);
       if (!isTerminalByScore) return;
       snapshotFinalResult?.({
@@ -207,6 +218,25 @@ const Room = () => {
       )}
       {resultText === "tie" && (
         <img src={boom_img} alt="boom_img" className={styles.boom_img} />
+      )}
+      {isSlippery && (
+        <div style={{
+          position: 'fixed',
+          top: '40%',
+          left: 0,
+          width: '100%',
+          textAlign: 'center',
+          color: '#00ffaa',
+          fontSize: '60px',
+          fontFamily: 'Impact, sans-serif',
+          textTransform: 'uppercase',
+          textShadow: '3px 3px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000',
+          zIndex: 2000,
+          pointerEvents: 'none',
+        }}>
+          SLIPPERY ROUND!
+          <div style={{ fontSize: '30px', color: 'white' }}>(Results Inverted)</div>
+        </div>
       )}
     </>
   );

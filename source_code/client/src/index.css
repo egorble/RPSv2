@@ -23,3 +23,13 @@ a {
   --purple: #955cd9;
   --green: #01a049;
 }
+
+@keyframes bounce {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(-20px);
+  }
+}

@@ -1,5 +1,6 @@
 use async_graphql::{Request, Response};
-use linera_sdk::linera_base_types::{ChainId, ContractAbi, ServiceAbi};
+use linera_sdk::linera_base_types::{ChainId, ContractAbi, ServiceAbi, ApplicationId};
+use leaderboard::GameResult;
 use serde::{Deserialize, Serialize};
 
 pub struct RpsAbi;
@@ -14,6 +15,11 @@ impl ServiceAbi for RpsAbi {
     type QueryResponse = Response;
 }
 
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct InstantiationArgument {
+    pub leaderboard_app_id: Option<ApplicationId<leaderboard::LeaderboardAbi>>,
+}
+
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, async_graphql::Enum)]
 pub enum MatchStatus {
     WaitingForPlayer,
@@ -21,14 +27,15 @@ pub enum MatchStatus {
     Ended,
 }
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, async_graphql::Enum)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Hash, async_graphql::Enum)]
 pub enum Choice {
     Rock,
     Paper,
     Scissors,
+    Frog,
 }
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, async_graphql::Enum)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Hash, async_graphql::Enum)]
 pub enum RoundOutcome {
     Draw,
     HostWins,
@@ -42,6 +49,7 @@ pub struct RoundRecord {
     pub host_choice: Choice,
     pub guest_choice: Choice,
     pub outcome: RoundOutcome,
+    pub is_slippery: bool,
     pub host_score: u8,
     pub guest_score: u8,
     pub timestamp: String,
@@ -61,6 +69,8 @@ pub struct Game {
     pub host_chain_id: String,
     pub status: MatchStatus,
     pub players: Vec<PlayerInfo>,
+    pub host_frog_used: bool,
+    pub guest_frog_used: bool,
     pub round: u8,
     pub host_score: u8,
     pub guest_score: u8,
@@ -70,6 +80,7 @@ pub struct Game {
     pub last_outcome: Option<RoundOutcome>,
     pub history: Vec<RoundRecord>,
     pub winner_chain_id: Option<String>,
+    pub leaderboard_chain_id: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -79,6 +90,7 @@ pub enum Operation {
     SearchPlayer {
         orchestrator_chain_id: String,
         player_name: String,
+        leaderboard_chain_id: String,
     },
     PickAndReady { choice: Choice },
     LeaveMatch,
@@ -88,6 +100,7 @@ pub enum Operation {
 pub struct MatchmakingPlayer {
     pub chain_id: String,
     pub player_name: String,
+    pub leaderboard_chain_id: String,
     #[serde(default)]
     pub enqueued_at_micros: u64,
 }
@@ -107,6 +120,7 @@ pub enum CrossChainMessage {
     MatchmakingEnqueue {
         player_chain_id: ChainId,
         player_name: String,
+        leaderboard_chain_id: String,
     },
     MatchmakingEnqueued {
         orchestrator_chain_id: ChainId,
@@ -115,9 +129,13 @@ pub enum CrossChainMessage {
         host_name: String,
         guest_chain_id: ChainId,
         guest_name: String,
+        leaderboard_chain_id: String,
     },
     MatchmakingFound {
         host_chain_id: ChainId,
+    },
+    ReportResult {
+        result: GameResult,
     },
 }
 

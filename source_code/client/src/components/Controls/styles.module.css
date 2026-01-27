@@ -1,10 +1,10 @@
 .container {
 	position: absolute;
-	width: 260px;
+	width: 340px;
 	display: flex;
 	justify-content: space-between;
 	bottom: 30px;
-	left: calc(50% - 130px);
+	left: calc(50% - 170px);
 }
 
 .option_btn {

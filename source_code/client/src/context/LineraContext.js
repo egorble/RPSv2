@@ -33,7 +33,7 @@ const setCookie = (name, value, maxAgeSeconds = 60 * 60 * 24 * 365) => {
     const encodedName = encodeURIComponent(name);
     const encodedValue = encodeURIComponent(String(value));
     document.cookie = `${encodedName}=${encodedValue}; Path=/; Max-Age=${maxAgeSeconds}; SameSite=Lax`;
-  } catch {}
+  } catch { }
 };
 
 const syncHeightCookieName = (chainId) => `linera_sync_height_${String(chainId || "")}`;
@@ -73,7 +73,7 @@ const extractNotificationHeight = (notification) => {
       const n = Number.parseInt(m[1], 10);
       return Number.isFinite(n) ? n : null;
     }
-  } catch {}
+  } catch { }
 
   return null;
 };
@@ -112,6 +112,7 @@ const normalizeChoiceText = (value) => {
   if (v === "rock") return "rock";
   if (v === "paper") return "paper";
   if (v === "scissor" || v === "scissors") return "scissors";
+  if (v === "frog") return "frog";
   return null;
 };
 
@@ -125,6 +126,7 @@ const choiceEnumFallback = (value) => {
   if (v === "rock") return "Rock";
   if (v === "paper") return "Paper";
   if (v === "scissors") return "Scissors";
+  if (v === "frog") return "Frog";
   return null;
 };
 
@@ -243,9 +245,11 @@ const LineraContextProvider = ({ children }) => {
             round
             hostScore
             guestScore
+            hostFrogUsed
+            guestFrogUsed
             lastOutcome
             winnerChainId
-            history { round hostChoice guestChoice outcome hostScore guestScore timestamp }
+            history { round hostChoice guestChoice outcome isSlippery hostScore guestScore timestamp }
           }
           matchStatus
           isHost
@@ -256,8 +260,8 @@ const LineraContextProvider = ({ children }) => {
           opponentChoice
           myScore
           opponentScore
-          lastRoundRecord { round hostChoice guestChoice outcome hostScore guestScore timestamp }
-          roundHistory { round hostChoice guestChoice outcome hostScore guestScore timestamp }
+          lastRoundRecord { round hostChoice guestChoice outcome isSlippery hostScore guestScore timestamp }
+          roundHistory { round hostChoice guestChoice outcome isSlippery hostScore guestScore timestamp }
           lastNotification
         }
       `);
@@ -368,7 +372,7 @@ const LineraContextProvider = ({ children }) => {
     if (typeof notificationUnsubRef.current === "function") {
       try {
         notificationUnsubRef.current();
-      } catch {}
+      } catch { }
       notificationUnsubRef.current = null;
     }
     const handler = (notification) => {
@@ -383,7 +387,7 @@ const LineraContextProvider = ({ children }) => {
           setCookie(cookieName, nextStoredHeight);
           try {
             localStorage.setItem(storageKey, String(nextStoredHeight));
-          } catch {}
+          } catch { }
 
           if (height >= (syncMinHeightRef.current || 0)) {
             setSyncUnlocked(true);
@@ -398,7 +402,7 @@ const LineraContextProvider = ({ children }) => {
             scheduleRefresh();
           }
         }
-      } catch {}
+      } catch { }
     };
     const maybeUnsub = chainRef.current.onNotification(handler);
     if (typeof maybeUnsub === "function") {
@@ -425,13 +429,13 @@ const LineraContextProvider = ({ children }) => {
     setInitStage("Initializing Linera...");
     try {
       await linera.initialize();
-    } catch {}
+    } catch { }
 
     setInitStage("Preparing mnemonic...");
     let mnemonic = "";
     try {
       mnemonic = localStorage.getItem("linera_mnemonic") || "";
-    } catch {}
+    } catch { }
     if (!mnemonic) {
       const generated = Wallet.createRandom();
       const phrase = generated.mnemonic?.phrase;
@@ -443,7 +447,7 @@ const LineraContextProvider = ({ children }) => {
       mnemonic = phrase;
       try {
         localStorage.setItem("linera_mnemonic", mnemonic);
-      } catch {}
+      } catch { }
     }
 
     try {
@@ -525,11 +529,12 @@ const LineraContextProvider = ({ children }) => {
   );
 
   const searchPlayer = useCallback(
-    async (playerName) => {
+    async (playerName, leaderboardChainId) => {
       const orchestrator = escapeGqlString(MATCHMAKER_CHAIN_ID);
       const name = escapeGqlString(playerName || defaultPlayerName(chainId));
+      const lbChain = escapeGqlString(leaderboardChainId || "");
       await gql(
-        `mutation { searchPlayer(orchestratorChainId: "${orchestrator}", playerName: "${name}") }`
+        `mutation { searchPlayer(orchestratorChainId: "${orchestrator}", playerName: "${name}", leaderboardChainId: "${lbChain}") }`
       );
       await refresh();
     },

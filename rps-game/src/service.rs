@@ -176,10 +176,11 @@ impl MutationRoot {
         format!("Join request sent to {}", host_chain_id)
     }
 
-    async fn search_player(&self, orchestrator_chain_id: String, player_name: String) -> String {
+    async fn search_player(&self, orchestrator_chain_id: String, player_name: String, leaderboard_chain_id: String) -> String {
         self.runtime.schedule_operation(&Operation::SearchPlayer {
             orchestrator_chain_id: orchestrator_chain_id.clone(),
             player_name,
+            leaderboard_chain_id,
         });
         format!("Search requested via {}", orchestrator_chain_id)
     }

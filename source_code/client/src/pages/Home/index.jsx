@@ -67,7 +67,7 @@ const Home = () => {
                 setPlayerName(next);
                 try {
                   localStorage.setItem(PLAYER_NAME_STORAGE_KEY, next);
-                } catch {}
+                } catch { }
               }}
               placeholder="enter your name"
             />
@@ -83,7 +83,10 @@ const Home = () => {
             type="stranger"
             disabled={!canOpenMenus || !ready}
             onClick={async () => {
-              await searchPlayer(normalizedPlayerName || undefined);
+              await searchPlayer(
+                normalizedPlayerName || undefined,
+                process.env.REACT_APP_LEADERBOARD_CHAIN_ID
+              );
               navigate(`/room/matchmaking`);
             }}
           />

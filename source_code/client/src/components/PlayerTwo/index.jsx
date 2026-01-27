@@ -30,8 +30,20 @@ const PlayerTwo = ({ result }) => {
   useEffect(() => {
     if (result.show) {
       if (lastRoundRecord) {
-        const choice = isHost ? lastRoundRecord.guestChoice : lastRoundRecord.hostChoice;
-        setOption(String(choice).toLowerCase());
+        let oppChoiceRaw = isHost ? lastRoundRecord.guestChoice : lastRoundRecord.hostChoice;
+        let myChoiceRaw = isHost ? lastRoundRecord.hostChoice : lastRoundRecord.guestChoice;
+
+        let finalOption = String(oppChoiceRaw).toLowerCase();
+        let finalMy = String(myChoiceRaw).toLowerCase();
+
+        if (finalOption === "frog") {
+          if (finalMy === "frog") {
+            finalOption = "rock";
+          } else {
+            finalOption = finalMy;
+          }
+        }
+        setOption(finalOption);
       }
       setScore(opponentScore);
       if (rockHand.current) {

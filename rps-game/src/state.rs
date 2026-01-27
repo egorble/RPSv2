@@ -1,4 +1,7 @@
-use linera_sdk::views::{linera_views, RegisterView, RootView, ViewStorageContext};
+use linera_sdk::{
+    linera_base_types::ApplicationId,
+    views::{linera_views, RegisterView, RootView, ViewStorageContext},
+};
 use rps_game::{Choice, Game, MatchmakingPlayer};
 
 #[derive(RootView)]
@@ -11,5 +14,6 @@ pub struct RpsState {
     pub opponent_choice: RegisterView<Option<Choice>>,
     pub last_notification: RegisterView<Option<String>>,
     pub matchmaking_queue: RegisterView<Vec<MatchmakingPlayer>>,
+    pub leaderboard_app_id: RegisterView<Option<ApplicationId<leaderboard::LeaderboardAbi>>>,
 }
 
