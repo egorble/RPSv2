@@ -39,10 +39,11 @@ sudo ufw --force enable
 # =========================
 echo ">>> Generating .env file..."
 DEFAULT_LINERA_APP_ID="$(grep -E '^REACT_APP_LINERA_APPLICATION_ID=' "$CLIENT_DIR/.env" 2>/dev/null | head -n 1 | cut -d= -f2- || true)"
-DEFAULT_LINERA_APP_ID="${DEFAULT_LINERA_APP_ID:-159a012517ddc7d1605a08d769388564e0e434a2d62869b39cdf0f34911c1b2d}"
+DEFAULT_LINERA_APP_ID="${DEFAULT_LINERA_APP_ID:-96b40cdd47f1695ed193e63a0f513db2e636b18e1026203855ff9094cfbab271}"
 LINERA_APP_ID="${LINERA_APP_ID:-$DEFAULT_LINERA_APP_ID}"
 LINERA_FAUCET_URL="${LINERA_FAUCET_URL:-https://faucet.testnet-conway.linera.net}"
-LINERA_MATCHMAKER_CHAIN_ID="${LINERA_MATCHMAKER_CHAIN_ID:-}"
+LINERA_MATCHMAKER_CHAIN_ID="${LINERA_MATCHMAKER_CHAIN_ID:-45c6ea1ec5975879c206f4fe7e427a11f21cf75a9e281623bcb43ba1865c8b2c}"
+LEADERBOARD_CHAIN_ID="${LEADERBOARD_CHAIN_ID:-9791946ff0875b01a546bd10e0e7ba152862ebbcf8dc955e9c4f9d349c6bf9ac}"
 
 if [ -z "${LINERA_APP_ID}" ]; then
     echo "Missing LINERA_APP_ID (or REACT_APP_LINERA_APPLICATION_ID in source_code/client/.env)"
@@ -53,6 +54,8 @@ cat > "$CLIENT_DIR/.env" <<EOF
 REACT_APP_LINERA_APPLICATION_ID=$LINERA_APP_ID
 REACT_APP_LINERA_FAUCET_URL=$LINERA_FAUCET_URL
 REACT_APP_LINERA_MATCHMAKER_CHAIN_ID=$LINERA_MATCHMAKER_CHAIN_ID
+REACT_APP_LEADERBOARD_CHAIN_ID=$LEADERBOARD_CHAIN_ID
+REACT_APP_LEADERBOARD_API_URL=
 EOF
 
 # =========================
@@ -186,6 +189,18 @@ server {
         add_header Cross-Origin-Embedder-Policy "require-corp" always;
         add_header Cross-Origin-Resource-Policy "same-origin" always;
         add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+
+    # Leaderboard API proxy
+    location /api/leaderboard {
+        proxy_pass http://127.0.0.1:5055;
+        proxy_http_version 1.1;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        proxy_read_timeout 60s;
+        proxy_connect_timeout 60s;
     }
 
     # Static files

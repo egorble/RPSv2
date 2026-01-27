@@ -38,10 +38,22 @@ impl Service for LeaderboardService {
     }
 
     async fn handle_query(&self, request: async_graphql::Request) -> async_graphql::Response {
+        let mut all_players: Vec<state::PlayerStats> = Vec::new();
+        self.state
+            .stats
+            .for_each_index_value(|chain_id, stats| {
+                let mut stats = stats.into_owned();
+                if stats.chain_id.is_empty() {
+                    stats.chain_id = chain_id;
+                }
+                all_players.push(stats);
+                Ok(())
+            })
+            .await
+            .expect("Failed to iterate player stats");
+
         let schema = Schema::build(
-            QueryRoot {
-                state: self.state.clone(),
-            },
+            QueryRoot { all_players },
             EmptyMutation,
             EmptySubscription,
         )
@@ -51,12 +63,23 @@ impl Service for LeaderboardService {
 }
 
 struct QueryRoot {
-    state: Arc<LeaderboardState>,
+    all_players: Vec<state::PlayerStats>,
 }
 
 #[async_graphql::Object]
 impl QueryRoot {
     async fn player_stats(&self, chain_id: String) -> Option<state::PlayerStats> {
-        self.state.stats.get(&chain_id).await.unwrap_or(None)
+        self.all_players.iter().find(|p| p.chain_id == chain_id).cloned()
+    }
+
+    async fn leaderboard(&self, limit: Option<usize>) -> Vec<state::PlayerStats> {
+        let mut players = self.all_players.clone();
+        players.sort_by(|a, b| b.wins.cmp(&a.wins));
+        if let Some(limit) = limit {
+            if limit < players.len() {
+                players.truncate(limit);
+            }
+        }
+        players
     }
 }

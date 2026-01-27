@@ -3,10 +3,11 @@
 mod state;
 
 use rps_game::{
-    round_outcome, Choice, CrossChainMessage, Game, MatchStatus, Operation, PlayerInfo, RoundRecord, RpsAbi, InstantiationArgument
+    round_outcome, Choice, CrossChainMessage, Game, MatchStatus, Operation, PlayerInfo, RoundRecord, RpsAbi, InstantiationArgument, RpsParameters
 };
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
+use std::str::FromStr;
 
 use linera_sdk::{
     linera_base_types::{ChainId, WithContractAbi},
@@ -68,7 +69,7 @@ impl RpsContract {
 impl Contract for RpsContract {
     type Message = CrossChainMessage;
     type InstantiationArgument = InstantiationArgument;
-    type Parameters = ();
+    type Parameters = RpsParameters;
     type EventValue = ();
 
     async fn load(runtime: ContractRuntime<Self>) -> Self {
@@ -78,12 +79,18 @@ impl Contract for RpsContract {
         RpsContract { state, runtime }
     }
 
-    async fn instantiate(&mut self, argument: InstantiationArgument) {
+    async fn instantiate(&mut self, _argument: InstantiationArgument) {
         self.state.game.set(None);
         self.reset_round_local_state();
         self.state.last_notification.set(None);
         self.state.matchmaking_queue.set(Vec::new());
-        self.state.leaderboard_app_id.set(argument.leaderboard_app_id);
+
+        let params = self.runtime.application_parameters();
+        if let Some(app_id_str) = params.leaderboard_app_id {
+             if let Ok(app_id) = app_id_str.parse::<linera_sdk::linera_base_types::ApplicationId>() {
+                 self.state.leaderboard_app_id.set(Some(app_id.with_abi()));
+             }
+        }
     }
 
     async fn execute_operation(&mut self, operation: Operation) -> () {

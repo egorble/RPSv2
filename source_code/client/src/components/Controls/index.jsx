@@ -19,6 +19,7 @@ function Controls() {
     }
     if (!myReady) {
       setOption("");
+      setSubmitting(false);
     }
   }, [myChoice, myReady]);
 

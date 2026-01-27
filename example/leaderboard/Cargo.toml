@@ -1,0 +1,21 @@
+[package]
+name = "leaderboard-app"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+linera-sdk = "0.15.7"
+async-graphql = { version = "=7.0.17", default-features = false }
+serde = { version = "1.0", features = ["derive"] }
+bcs = "0.1"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "leaderboard_contract"
+path = "src/contract.rs"
+
+[[bin]]
+name = "leaderboard_service"
+path = "src/service.rs"

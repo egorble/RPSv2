@@ -156,3 +156,63 @@
   font-weight: normal;
   font-size: 20px;
 }
+
+/* Leaderboard Styles */
+.leaderboard_content {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.leaderboard_table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+}
+
+.leaderboard_table th,
+.leaderboard_table td {
+  padding: 12px 8px;
+  text-align: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.leaderboard_table th {
+  background: rgba(0, 0, 0, 0.3);
+  font-weight: bold;
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.leaderboard_table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.leaderboard_table .rank {
+  font-size: 18px;
+  width: 40px;
+}
+
+.leaderboard_table .player_name {
+  text-align: left;
+  font-weight: 500;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.leaderboard_table .wins {
+  color: #4ade80;
+  font-weight: bold;
+}
+
+.leaderboard_table .losses {
+  color: #f87171;
+  font-weight: bold;
+}
+
+.leaderboard_table .draws {
+  color: #facc15;
+  font-weight: bold;
+}

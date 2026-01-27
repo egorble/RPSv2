@@ -1,5 +1,5 @@
 use async_graphql::{Request, Response};
-use linera_sdk::linera_base_types::{ChainId, ContractAbi, ServiceAbi, ApplicationId};
+use linera_sdk::linera_base_types::{ChainId, ContractAbi, ServiceAbi};
 use leaderboard::GameResult;
 use serde::{Deserialize, Serialize};
 
@@ -16,9 +16,12 @@ impl ServiceAbi for RpsAbi {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
-pub struct InstantiationArgument {
-    pub leaderboard_app_id: Option<ApplicationId<leaderboard::LeaderboardAbi>>,
+pub struct RpsParameters {
+    pub leaderboard_app_id: Option<String>,
 }
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct InstantiationArgument;
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, async_graphql::Enum)]
 pub enum MatchStatus {

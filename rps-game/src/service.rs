@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use async_graphql::{EmptySubscription, Object, Request, Response, Schema};
 use linera_sdk::{linera_base_types::WithServiceAbi, views::View, Service, ServiceRuntime};
-use rps_game::{Choice, Game, MatchStatus, Operation, RoundRecord, RpsAbi, RoundOutcome};
+use rps_game::{Choice, Game, MatchStatus, Operation, RoundRecord, RpsAbi, RoundOutcome, RpsParameters};
 
 use self::state::RpsState;
 
@@ -22,7 +22,7 @@ impl WithServiceAbi for RpsService {
 }
 
 impl Service for RpsService {
-    type Parameters = ();
+    type Parameters = RpsParameters;
 
     async fn new(runtime: ServiceRuntime<Self>) -> Self {
         let state = RpsState::load(runtime.root_view_storage_context())

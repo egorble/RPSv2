@@ -282,6 +282,7 @@ const LineraContextProvider = ({ children }) => {
       setOpponentChainId((prev) => (Object.is(prev, nextOpponentChainId) ? prev : nextOpponentChainId));
 
       const nextMyReady = Boolean(data?.myReady);
+      console.log(`🔄 Refresh: Round ${nextGame?.round}, myReady: ${nextMyReady}, Status: ${nextGame?.status}`);
       setMyReady((prev) => (prev === nextMyReady ? prev : nextMyReady));
 
       const nextOpponentReady = Boolean(data?.opponentReady);
@@ -532,10 +533,20 @@ const LineraContextProvider = ({ children }) => {
     async (playerName, leaderboardChainId) => {
       const orchestrator = escapeGqlString(MATCHMAKER_CHAIN_ID);
       const name = escapeGqlString(playerName || defaultPlayerName(chainId));
-      const lbChain = escapeGqlString(leaderboardChainId || "");
-      await gql(
-        `mutation { searchPlayer(orchestratorChainId: "${orchestrator}", playerName: "${name}", leaderboardChainId: "${lbChain}") }`
-      );
+      // Fallback to a hardcoded empty string or the env var if parameter is missing
+      const lbChainVal = leaderboardChainId || process.env.REACT_APP_LEADERBOARD_CHAIN_ID || "";
+      const lbChain = escapeGqlString(lbChainVal);
+
+      console.log('Sending searchPlayer mutation:', {
+        orchestrator,
+        name,
+        lbChain
+      });
+
+      const mutation = `mutation { searchPlayer(orchestratorChainId: "${orchestrator}", playerName: "${name}", leaderboardChainId: "${lbChain}") }`;
+      console.log('Mutation string:', mutation);
+
+      await gql(mutation);
       await refresh();
     },
     [chainId, gql, refresh]

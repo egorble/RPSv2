@@ -44,6 +44,9 @@ impl Contract for LeaderboardContract {
                 // Update winner
                 if let Some(winner_chain) = result.winner_chain_id {
                     let mut stats = self.state.stats.get(&winner_chain).await.unwrap_or_default().unwrap_or_default();
+                    if stats.chain_id.is_empty() {
+                         stats.chain_id = winner_chain.clone();
+                    }
                     if result.winner_name.is_some() {
                         stats.name = result.winner_name.unwrap();
                     }
@@ -59,6 +62,9 @@ impl Contract for LeaderboardContract {
                 // Update loser
                 if let Some(loser_chain) = result.loser_chain_id {
                     let mut stats = self.state.stats.get(&loser_chain).await.unwrap_or_default().unwrap_or_default();
+                    if stats.chain_id.is_empty() {
+                         stats.chain_id = loser_chain.clone();
+                    }
                     if result.loser_name.is_some() {
                         stats.name = result.loser_name.unwrap();
                     }
