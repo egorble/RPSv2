@@ -15,7 +15,7 @@ impl ServiceAbi for RpsAbi {
     type QueryResponse = Response;
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
 pub struct RpsParameters {
     pub leaderboard_app_id: Option<String>,
 }

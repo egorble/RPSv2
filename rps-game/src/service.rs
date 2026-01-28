@@ -41,6 +41,7 @@ impl Service for RpsService {
         let my_choice = self.state.my_choice.get().clone();
         let opponent_choice = self.state.opponent_choice.get().clone();
         let last_notification = self.state.last_notification.get().clone();
+        let leaderboard_app_id = self.state.leaderboard_app_id.get().clone().map(|id| format!("{:?}", id));
         let schema = Schema::build(
             QueryRoot {
                 game,
@@ -50,6 +51,7 @@ impl Service for RpsService {
                 my_choice,
                 opponent_choice,
                 last_notification,
+                leaderboard_app_id,
             },
             MutationRoot {
                 runtime: self.runtime.clone(),
@@ -69,6 +71,7 @@ struct QueryRoot {
     my_choice: Option<Choice>,
     opponent_choice: Option<Choice>,
     last_notification: Option<String>,
+    leaderboard_app_id: Option<String>,
 }
 
 #[Object]
@@ -153,6 +156,11 @@ impl QueryRoot {
 
     async fn last_notification(&self) -> Option<String> {
         self.last_notification.clone()
+    }
+
+    /// Returns the leaderboard application ID if set during instantiation
+    async fn leaderboard_app_id(&self) -> Option<String> {
+        self.leaderboard_app_id.clone()
     }
 }
 

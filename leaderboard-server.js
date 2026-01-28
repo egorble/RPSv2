@@ -17,7 +17,7 @@ if (fs.existsSync(envPath)) {
 const LINERA_NODE_URL = process.env.LINERA_NODE_URL || 'http://localhost:6666';
 const LINERA_WS_URL = process.env.LINERA_WS_URL || 'ws://localhost:6666/ws';
 const LINERA_LEADERBOARD_CHAIN_ID = process.env.LINERA_LEADERBOARD_CHAIN_ID || '9791946ff0875b01a546bd10e0e7ba152862ebbcf8dc955e9c4f9d349c6bf9ac';
-const LINERA_LEADERBOARD_APP_ID = process.env.LINERA_LEADERBOARD_APP_ID || '0a4e84b712c0c00593c702f1bfdcec0a608abbe51198032c9f1b4e06c108212b';
+const LINERA_LEADERBOARD_APP_ID = process.env.LINERA_LEADERBOARD_APP_ID || '277e35c1da8017443073af7880f80c46b21900ab298d407d060afa60f0fc3a27';
 const SERVER_PORT = process.env.LEADERBOARD_SERVER_PORT || 5055;
 
 console.log(`🚀 Leaderboard Server Config:`);

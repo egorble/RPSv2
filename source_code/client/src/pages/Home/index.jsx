@@ -278,7 +278,7 @@ const Home = () => {
         <div><strong>MM Chain:</strong> {process.env.REACT_APP_LINERA_MATCHMAKER_CHAIN_ID || '45c6ea1ec5975879c206f4fe7e427a11f21cf75a9e281623bcb43ba1865c8b2c'}</div>
         <div><strong>LB Chain:</strong> {process.env.REACT_APP_LEADERBOARD_CHAIN_ID || '9791946ff0875b01a546bd10e0e7ba152862ebbcf8dc955e9c4f9d349c6bf9ac'}</div>
         <div><strong>Game App:</strong> {process.env.REACT_APP_LINERA_APPLICATION_ID || 'N/A'}</div>
-        <div><strong>LB App:</strong> 0a4e84b712c0c00593c702f1bfdcec0a608abbe51198032c9f1b4e06c108212b</div>
+        <div><strong>LB App:</strong> 277e35c1da8017443073af7880f80c46b21900ab298d407d060afa60f0fc3a27</div>
         {ready && <div><strong>Round:</strong> {game?.round || '-'}</div>}
       </div>
     </>

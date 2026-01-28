@@ -574,9 +574,15 @@ impl Contract for RpsContract {
             }
 
             CrossChainMessage::ReportResult { result } => {
-                 if let Some(app_id) = self.state.leaderboard_app_id.get().clone() {
-                     let call = leaderboard::Operation::SubmitResult { result };
-                     self.runtime.call_application(true, app_id, &call);
+                 // Read leaderboard_app_id from application PARAMETERS (not state)
+                 // because this message is received on the leaderboard chain where
+                 // the application was deployed with the leaderboard_app_id parameter
+                 let params = self.runtime.application_parameters();
+                 if let Some(app_id_str) = params.leaderboard_app_id {
+                     if let Ok(app_id) = app_id_str.parse::<linera_sdk::linera_base_types::ApplicationId>() {
+                         let call = leaderboard::Operation::SubmitResult { result };
+                         self.runtime.call_application(true, app_id.with_abi::<leaderboard::LeaderboardAbi>(), &call);
+                     }
                  }
             }
         }
